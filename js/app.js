@@ -823,11 +823,12 @@ const ACTIONS = {
     const ym = (el && el.dataset && el.dataset.ym) || UI.ym || curYm();
     const st = S.settings;
     if (stipendTx(ym)) return;
+    if (!(st.stipend > 0)) { stipendSettingsSheet(); return; }   /* no amount set yet: ask for it first */
     const isCur = ym === curYm();
     const date = isCur ? today() : ym + '-' + pad(Math.min(st.stipendDay || 1, daysIn(ym)));
     S.tx.push({ id: uid(), type: 'income', amount: st.stipend || 0, cat: 'stipend', date, mode: 'Bank', note: 'Monthly stipend' });
     UI.freshStamp = true; UI.ym = ym; UI.tab = 'home';
-    render(); toast('Stipend marked as received');
+    done('Stipend marked as received');   /* saves on this device and online, then redraws */
   },
   'stipend-settings': stipendSettingsSheet,
   'set-wallet': el => walletSheet(el.dataset.key, el.dataset.ym || UI.ym),
